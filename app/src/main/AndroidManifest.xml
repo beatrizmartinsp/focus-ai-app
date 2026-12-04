@@ -20,6 +20,17 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".ChatListActivity"
+            android:exported="false"
+            android:label="@string/chat_assistant"
+            android:theme="@style/Theme.FocusIA" />
+        <activity
+            android:name=".ChatActivity"
+            android:exported="false"
+            android:label="@string/chat_assistant"
+            android:theme="@style/Theme.FocusIA"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".IndexActivity"
             android:exported="true"
             android:label="@string/title_activity_index"

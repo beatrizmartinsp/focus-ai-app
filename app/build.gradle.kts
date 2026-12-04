@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -18,9 +19,15 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        // Local API on the Mac, reached through `adb reverse` (see adbReverseApi below).
-        // Works on the emulator and on a USB-connected phone.
-        buildConfigField("String", "API_BASE_URL", "\"http://127.0.0.1:8000\"")
+        // Focus AI API (weather + chat). Default: the dev API on the host machine as seen from
+        // the Android emulator (10.0.2.2 = host loopback).
+        // Override without editing this file, e.g. for a USB-connected phone via `adb reverse`
+        // (see adbReverseApi below):
+        //   ./gradlew installDebug -PapiBaseUrl=http://127.0.0.1:8000
+        // (or `apiBaseUrl=...` in ~/.gradle/gradle.properties). Other hosts also need an
+        // entry in src/debug/res/xml/network_security_config.xml to allow plain HTTP.
+        val apiBaseUrl = providers.gradleProperty("apiBaseUrl").getOrElse("http://10.0.2.2:8000")
+        buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
     }
 
     buildTypes {
@@ -64,6 +71,10 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.material)
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.kotlinx.serialization)
+    implementation(libs.okhttp)
+    implementation(libs.kotlinx.serialization.json)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

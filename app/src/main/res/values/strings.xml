@@ -1,4 +1,33 @@
 <resources>
     <string name="app_name">FocusIA</string>
     <string name="title_activity_index">IndexActivity</string>
+
+    <!-- AI assistant chat -->
+    <string name="chat_assistant">Assistant</string>
+    <string name="chat_open_assistant">Open assistant</string>
+    <string name="chat_new">New chat</string>
+    <string name="chat_new_conversation">New conversation</string>
+    <string name="chat_back">Back</string>
+    <string name="chat_list_empty_title">Meet your Focus assistant</string>
+    <string name="chat_list_empty_body">Ask what to tackle first, review your pending tasks or check the weather before heading out. To create, edit or delete tasks, use the app.</string>
+    <string name="chat_delete">Delete</string>
+    <string name="chat_cancel">Cancel</string>
+    <string name="chat_delete_title">Delete conversation?</string>
+    <string name="chat_delete_body">\"%1$s\" and all its messages will be deleted.</string>
+    <string name="chat_retry">Retry</string>
+    <string name="chat_typing">Typing</string>
+    <string name="chat_input_hint">Message the assistant</string>
+    <string name="chat_send">Send</string>
+    <string name="chat_not_sent">Not sent</string>
+    <string name="chat_char_count">%1$d/%2$d</string>
+    <string name="chat_empty_title">How can I help?</string>
+    <string name="chat_empty_body">I can read your tasks and look up the weather.</string>
+    <string name="chat_suggestion_first">What should I do first today?</string>
+    <string name="chat_suggestion_pending">What are my pending tasks?</string>
+    <string name="chat_suggestion_weather">What\'s the weather in Lisbon?</string>
+    <string name="chat_error_busy">Assistant is busy, try again in a moment</string>
+    <string name="chat_error_server">Something went wrong with the assistant. Please try again.</string>
+    <string name="chat_error_network">Can\'t reach the server. Check your connection and try again.</string>
+    <string name="chat_error_invalid">The message is empty or too long.</string>
+    <string name="chat_error_not_found">This conversation no longer exists.</string>
 </resources>
