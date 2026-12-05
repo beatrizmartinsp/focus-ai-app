@@ -70,7 +70,6 @@ import com.novaera.focusia.ui.theme.TextMuted
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 private const val TYPING_KEY = "typing"
 
@@ -151,7 +150,7 @@ private fun Messages(state: ChatUiState, onRetry: (Long) -> Unit) {
     }
 }
 
-private val timeFormatter = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+private val timeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 
 private fun Instant.localTime(): String = timeFormatter.format(atZone(ZoneId.systemDefault()))
 

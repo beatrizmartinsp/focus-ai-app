@@ -25,6 +25,12 @@
             android:label="@string/chat_assistant"
             android:theme="@style/Theme.FocusIA" />
         <activity
+            android:name=".TasksActivity"
+            android:exported="false"
+            android:label="@string/tasks_title"
+            android:theme="@style/Theme.FocusIA"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".ChatActivity"
             android:exported="false"
             android:label="@string/chat_assistant"

@@ -1,6 +1,5 @@
 package com.novaera.focusia.ui.chat
 
-import android.text.format.DateUtils
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -51,7 +50,11 @@ import com.novaera.focusia.data.chat.ChatSession
 import com.novaera.focusia.ui.components.focusCard
 import com.novaera.focusia.ui.theme.FocusIATheme
 import com.novaera.focusia.ui.theme.TextMuted
+import java.time.Duration
 import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -181,12 +184,21 @@ private fun SessionRow(session: ChatSession, onClick: () -> Unit, onDelete: () -
     }
 }
 
-private fun relativeDate(instant: Instant): String = DateUtils.getRelativeTimeSpanString(
-    instant.toEpochMilli(),
-    System.currentTimeMillis(),
-    DateUtils.MINUTE_IN_MILLIS,
-    DateUtils.FORMAT_ABBREV_RELATIVE,
-).toString()
+/** Portuguese relative date ("agora", "há 5 min", "ontem", "12/03/2026"), whatever the device language. */
+private fun relativeDate(instant: Instant): String {
+    val now = Instant.now()
+    val minutes = Duration.between(instant, now).toMinutes()
+    val zone = ZoneId.systemDefault()
+    val days = ChronoUnit.DAYS.between(instant.atZone(zone).toLocalDate(), now.atZone(zone).toLocalDate())
+    return when {
+        minutes < 1 -> "agora"
+        minutes < 60 -> "há $minutes min"
+        days == 0L -> "há ${minutes / 60} h"
+        days == 1L -> "ontem"
+        days < 7 -> "há $days dias"
+        else -> instant.atZone(zone).format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+    }
+}
 
 @Composable
 private fun EmptyIntro(modifier: Modifier = Modifier) {

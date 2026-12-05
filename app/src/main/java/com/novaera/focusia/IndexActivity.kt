@@ -20,8 +20,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -42,11 +40,31 @@ import com.novaera.focusia.ui.home.WeatherState
 import com.novaera.focusia.ui.home.LocationPermissionEffect
 import com.novaera.focusia.ui.home.WeatherViewModel
 import com.novaera.focusia.ui.home.sampleWeather
-import com.novaera.focusia.ui.home.sampleTasks
+import com.novaera.focusia.data.tasks.TaskItem
+import com.novaera.focusia.ui.home.Task
+import com.novaera.focusia.ui.home.TaskMarker
+import com.novaera.focusia.ui.tasks.TasksUiState
+import com.novaera.focusia.ui.tasks.TaskEditorSheet
+import com.novaera.focusia.ui.tasks.TaskEditorState
+import com.novaera.focusia.ui.tasks.TasksViewModel
+import com.novaera.focusia.ui.tasks.message
+import com.novaera.focusia.ui.theme.TextMuted
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import com.novaera.focusia.ui.theme.FocusIATheme
 
 class IndexActivity : ComponentActivity() {
     private val weatherViewModel: WeatherViewModel by viewModels()
+    private val tasksViewModel: TasksViewModel by viewModels { TasksViewModel.Factory }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -60,23 +78,85 @@ class IndexActivity : ComponentActivity() {
                 LocalNetworkPermissionGate {
                     LocationPermissionEffect(onResult = weatherViewModel::start)
                     val weatherState by weatherViewModel.state.collectAsState()
+                    val tasksState by tasksViewModel.state.collectAsState()
                     IndexScreen(
                         weatherState = weatherState,
                         onRetryWeather = weatherViewModel::retry,
+                        tasksState = tasksState,
+                        onToggleTask = { task ->
+                            tasksState.tasks.find { it.id == task.id.toLong() }?.let(tasksViewModel::toggleDone)
+                        },
+                        onRetryTasks = { tasksViewModel.refresh() },
+                        onSeeAllTasks = { startActivity(Intent(this, TasksActivity::class.java)) },
+                        onAddTask = tasksViewModel::openNew,
+                        onToggleImportant = { task ->
+                            tasksState.tasks.find { it.id == task.id.toLong() }?.let(tasksViewModel::toggleImportant)
+                        },
+                        onDeleteTask = { task -> tasksViewModel.delete(task.id.toLong()) },
+                        onTasksErrorShown = tasksViewModel::errorShown,
+                        onMoveTask = { task, to ->
+                            tasksState.tasks.find { it.id == task.id.toLong() }?.let { tasksViewModel.moveTo(it, to) }
+                        },
+                        onEditorChange = tasksViewModel::updateEditor,
+                        onSaveTask = tasksViewModel::save,
+                        onCloseEditor = tasksViewModel::closeEditor,
                         onOpenAssistant = { startActivity(Intent(this, ChatListActivity::class.java)) },
                     )
                 }
             }
         }
     }
+
+    /** Back from the task list or the assistant: tasks may have changed. */
+    override fun onRestart() {
+        super.onRestart()
+        tasksViewModel.refresh()
+    }
 }
 
+/** How many tasks the home card shows; the rest are behind "Ver todas". */
+private const val HOME_TASK_COUNT = 4
+
+private fun TaskItem.toHomeTask() = Task(
+    id = id.toInt(),
+    title = title,
+    marker = if (important) TaskMarker.Priority else TaskMarker.Flag,
+    done = done,
+)
+
 @Composable
-fun IndexScreen(weatherState: WeatherState, onRetryWeather: () -> Unit, onOpenAssistant: () -> Unit = {}) {
-    val tasks = remember { mutableStateListOf(*sampleTasks.toTypedArray()) }
+fun IndexScreen(
+    weatherState: WeatherState,
+    onRetryWeather: () -> Unit,
+    tasksState: TasksUiState,
+    onToggleTask: (Task) -> Unit,
+    onRetryTasks: () -> Unit,
+    onSeeAllTasks: () -> Unit,
+    onAddTask: () -> Unit = {},
+    onToggleImportant: (Task) -> Unit = {},
+    /** The home card shows the first tasks of the full list, so [Int] is also the full-list index. */
+    onMoveTask: (Task, Int) -> Unit = { _, _ -> },
+    onDeleteTask: (Task) -> Unit = {},
+    onTasksErrorShown: () -> Unit = {},
+    onEditorChange: ((TaskEditorState) -> TaskEditorState) -> Unit = {},
+    onSaveTask: () -> Unit = {},
+    onCloseEditor: () -> Unit = {},
+    onOpenAssistant: () -> Unit = {},
+) {
+    val tasks = tasksState.tasks.take(HOME_TASK_COUNT).map { it.toHomeTask() }
+    // Failed toggles/moves/deletes are rolled back by the ViewModel; say so here.
+    val snackbar = remember { SnackbarHostState() }
+    val transientMessage = tasksState.transientError?.message()
+    LaunchedEffect(tasksState.transientError) {
+        if (transientMessage != null) {
+            snackbar.showSnackbar(transientMessage)
+            onTasksErrorShown()
+        }
+    }
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         contentWindowInsets = WindowInsets.safeDrawing,
+        snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
             FloatingActionButton(onClick = onOpenAssistant) {
                 Icon(painterResource(R.drawable.ic_chat), stringResource(R.string.chat_open_assistant))
@@ -94,13 +174,47 @@ fun IndexScreen(weatherState: WeatherState, onRetryWeather: () -> Unit, onOpenAs
             WeatherCard(state = weatherState, onRetry = onRetryWeather)
             TodayTasks(
                 tasks = tasks,
-                onToggle = { t ->
-                    val i = tasks.indexOfFirst { it.id == t.id }
-                    tasks[i] = t.copy(done = !t.done)
+                onToggle = onToggleTask,
+                onSeeAll = onSeeAllTasks,
+                onAddTask = onAddTask,
+                onToggleImportant = onToggleImportant,
+                onMove = onMoveTask,
+                onDelete = onDeleteTask,
+                placeholder = {
+                    Box(
+                        Modifier.fillMaxWidth().padding(16.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        when {
+                            tasksState.loading -> CircularProgressIndicator(Modifier.size(28.dp))
+                            tasksState.loadError != null -> Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    tasksState.loadError.message(),
+                                    color = TextMuted,
+                                    fontSize = 14.sp,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                TextButton(onClick = onRetryTasks) { Text(stringResource(R.string.tasks_retry)) }
+                            }
+                            else -> Text(stringResource(R.string.tasks_home_empty), color = TextMuted)
+                        }
+                    }
                 },
-                onSeeAll = { /* TODO: navigate to all tasks */ }
             )
         }
+    }
+
+    tasksState.editor?.let { editor ->
+        TaskEditorSheet(
+            editor = editor,
+            canMoveUp = false,
+            canMoveDown = false,
+            onChange = onEditorChange,
+            onSave = onSaveTask,
+            onDismiss = onCloseEditor,
+            onMove = {},
+            onDelete = {},
+        )
     }
 }
 
@@ -133,6 +247,13 @@ fun Greeting(name: String, modifier: Modifier = Modifier) {
 @Composable
 fun IndexScreenPreview() {
     FocusIATheme {
-        IndexScreen(weatherState = WeatherState.Loaded(sampleWeather), onRetryWeather = {})
+        IndexScreen(
+            weatherState = WeatherState.Loaded(sampleWeather),
+            onRetryWeather = {},
+            tasksState = TasksUiState(loading = false),
+            onToggleTask = {},
+            onRetryTasks = {},
+            onSeeAllTasks = {},
+        )
     }
 }
