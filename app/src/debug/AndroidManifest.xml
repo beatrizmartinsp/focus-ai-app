@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+        Debug only: the dev API runs on the host, reached from the emulator at 10.0.2.2, which is a
+        local network address. Apps targeting Android 17 (SDK 37) need this runtime permission for
+        any local network traffic; without it connections silently time out.
+        Requested at launch by LocalNetworkPermissionGate. Release builds talk to the internet only.
+    -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+
+</manifest>

@@ -1,3 +1,66 @@
 <resources>
     <string name="app_name">FocusIA</string>
+    <string name="title_activity_index">FocusIA</string>
+
+    <!-- Assistente (chat) -->
+    <string name="chat_assistant">Assistente</string>
+    <string name="chat_open_assistant">Abrir assistente</string>
+    <string name="chat_new">Nova conversa</string>
+    <string name="chat_new_conversation">Nova conversa</string>
+    <string name="chat_back">Voltar</string>
+    <string name="chat_list_empty_title">Conheça seu assistente Focus</string>
+    <string name="chat_list_empty_body">Pergunte por onde começar, revise suas tarefas pendentes ou confira o clima antes de sair. Para criar, editar ou excluir tarefas, use o app.</string>
+    <string name="chat_delete">Remover</string>
+    <string name="chat_cancel">Cancelar</string>
+    <string name="chat_delete_title">Excluir conversa?</string>
+    <string name="chat_delete_body">\"%1$s\" e todas as mensagens serão excluídas.</string>
+    <string name="chat_retry">Tentar de novo</string>
+    <string name="chat_typing">Digitando</string>
+    <string name="chat_input_hint">Mensagem para o assistente</string>
+    <string name="chat_send">Enviar</string>
+    <string name="chat_not_sent">Não enviada</string>
+    <string name="chat_char_count">%1$d/%2$d</string>
+    <string name="chat_empty_title">Como posso ajudar?</string>
+    <string name="chat_empty_body">Posso ler suas tarefas e consultar o clima.</string>
+    <string name="chat_suggestion_first">O que devo fazer primeiro hoje?</string>
+    <string name="chat_suggestion_pending">Quais são minhas tarefas pendentes?</string>
+    <string name="chat_suggestion_weather">Como está o clima em Lisboa?</string>
+    <string name="chat_error_busy">O assistente está ocupado, tente de novo em instantes</string>
+    <string name="chat_error_server">Algo deu errado com o assistente. Tente de novo.</string>
+    <string name="chat_error_network">Não foi possível conectar ao servidor. Verifique a conexão e tente de novo.</string>
+    <string name="chat_error_invalid">A mensagem está vazia ou longa demais.</string>
+    <string name="chat_error_not_found">Esta conversa não existe mais.</string>
+
+    <!-- Tarefas -->
+    <string name="tasks_title">Tarefas</string>
+    <string name="tasks_new">Nova tarefa</string>
+    <string name="tasks_edit">Editar tarefa</string>
+    <string name="tasks_filter_all">Todas</string>
+    <string name="tasks_filter_pending">Pendentes</string>
+    <string name="tasks_filter_done">Concluídas</string>
+    <string name="tasks_filter_important">Importantes</string>
+    <string name="tasks_empty_title">Nenhuma tarefa ainda</string>
+    <string name="tasks_empty_body">Toque em \"Nova tarefa\" para adicionar a primeira.</string>
+    <string name="tasks_empty_filtered">Nenhuma tarefa corresponde a este filtro.</string>
+    <string name="tasks_home_empty">Nada pendente. Aproveite o dia!</string>
+    <string name="tasks_field_title">Título</string>
+    <string name="tasks_field_description">Descrição (opcional)</string>
+    <string name="tasks_field_important">Importante</string>
+    <string name="tasks_field_done">Concluída</string>
+    <string name="tasks_save">Salvar</string>
+    <string name="tasks_cancel">Cancelar</string>
+    <string name="tasks_delete">Excluir</string>
+    <string name="tasks_delete_title">Excluir tarefa?</string>
+    <string name="tasks_delete_body">\"%1$s\" será excluída.</string>
+    <string name="tasks_move_up">Subir</string>
+    <string name="tasks_move_down">Descer</string>
+    <string name="tasks_mark_important">Marcar como importante</string>
+    <string name="tasks_unmark_important">Remover dos importantes</string>
+    <string name="tasks_retry">Tentar de novo</string>
+    <string name="tasks_back">Voltar</string>
+    <string name="tasks_title_required">Digite um título</string>
+    <string name="tasks_error_not_found">Esta tarefa não existe mais.</string>
+    <string name="tasks_error_invalid">O título está vazio ou o texto é longo demais.</string>
+    <string name="tasks_error_server">Algo deu errado no servidor. Tente de novo.</string>
+    <string name="tasks_error_network">Não foi possível conectar ao servidor. Verifique a conexão e tente de novo.</string>
 </resources>
